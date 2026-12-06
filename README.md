@@ -98,7 +98,7 @@ docker network create proxy_frontend
 git clone git@github.com:egoexpress/docker-koito.git
 cd docker-koito
 cp .env.example .env
-$EDITOR .env        # set VIRTUAL_HOST and ACME_EMAIL
+$EDITOR .env        # set VIRTUAL_HOST, ACME_EMAIL and KOITO_CORS_ALLOWED_ORIGINS
 docker compose up -d
 ```
 
@@ -122,17 +122,24 @@ the user exists.
 
 ## Configuration
 
-| Variable                | Value                       | Notes                                                        |
-| ----------------------- | --------------------------- | ------------------------------------------------------------ |
-| `VIRTUAL_HOST`          | from `.env`                 | Domain nginx-proxy serves                                    |
-| `ACME_HOST`             | from `.env`                 | Domain to request a certificate for                          |
-| `ACME_EMAIL`            | from `.env`                 | Let's Encrypt contact address                                |
-| `KOITO_LOG_LEVEL`       | `warn`                      | `debug`, `info`, `warn`, `error`, `fatal`                    |
+| Variable                     | Value                                               | Notes                                                         |
+| ---------------------------- | --------------------------------------------------- | ------------------------------------------------------------- |
+| `VIRTUAL_HOST`               | from `.env`                                         | Domain nginx-proxy serves                                     |
+| `ACME_HOST`                  | from `.env`                                         | Domain to request a certificate for                           |
+| `ACME_EMAIL`                 | from `.env`                                         | Let's Encrypt contact address                                 |
+| `KOITO_LOG_LEVEL`            | `warn`                                              | `debug`, `info`, `warn`, `error`, `fatal`                     |
+| `KOITO_CORS_ALLOWED_ORIGINS` | from `.env`                                         | Browser origins allowed to read the API cross-origin          |
 
-CORS is left at Koito's default, which sends no CORS headers. That is all the
-web client needs, since it is served from this same host. Only add
-`KOITO_CORS_ALLOWED_ORIGINS` when a browser application on another domain calls
-the API directly.
+CORS is off until origins are listed, because the instance is meant to stay
+readable and quiet by default. The garden site at `https://bjoern.stierand.org`
+and local development at `http://localhost:8080` are configured where the stack
+runs — in Portainer's stack environment, or in `.env` for a plain Compose run —
+so the now page can fetch the live Now Playing state from a browser.
+`KOITO_CORS_ALLOWED_ORIGINS` takes a comma-separated list of origins; Koito then
+answers `GET`, `HEAD` and `OPTIONS` from those origins with
+`Access-Control-Allow-Origin`. The API stays publicly readable and sends no CORS
+headers to any other origin. Only add origins to the list when a browser
+application on another domain calls the API directly.
 
 ### How the proxy finds the web port
 
